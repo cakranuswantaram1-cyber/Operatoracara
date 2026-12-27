@@ -202,8 +202,8 @@ decks.forEach(d=>{let src;d.a.addEventListener('playing',()=>{try{if(!d.a.captur
 function gambar(c){if(!c)return;const g=c.getContext('2d');if(!g)return;g.clearRect(0,0,160,40);if(!an||decks.every(d=>d.a.paused))return;const x=new Uint8Array(an.frequencyBinCount);an.getByteFrequencyData(x);g.fillStyle='#ffb531';x.slice(0,20).forEach((v,i)=>g.fillRect(i*8,40-v/6.4,6,v/6.4))}
 setInterval(()=>{gambar(viz);if(W&&!W.closed){const c=W.document.getElementById('vz');if(c){c.hidden=scr.t==='black'||scr.t==='media';gambar(c)}}},60);
 setInterval(()=>{const r=S.run[cur],e=$('telat');let t='Isi jam mulai',late=0;
-if(S.mulai){if(r&&end){late=Math.round((end-r.m*60000-rencana(cur))/60000);const over=Math.max(0,Math.ceil((Date.now()-end)/60000));late+=over}else if(cur<0)late=Math.max(0,Math.floor((Date.now()-rencana(0))/60000));
-t=late>0?'Molor '+late+' menit':late<0?'Lebih cepat '+(-late)+' menit':'Tepat waktu'}
+if(S.mulai){if(r&&end){late=Math.round((end-r.m*60000-rencana(cur))/60000);const over=Math.max(0,Math.ceil((Date.now()-end)/60000));late+=over}
+t=cur<0?'Belum dimulai':late>0?'Molor '+late+' menit':late<0?'Lebih cepat '+(-late)+' menit':'Tepat waktu'}
 e.textContent=t;e.className=late>0?'telat':''},1000);
 </script>
 <script>
@@ -368,7 +368,7 @@ setInterval(()=>{if(cur<0||!S.run[cur])return;try{localStorage.opPos=JSON.string
 const bk=document.createElement('button'),bd=document.createElement('button');bk.id='bKunci';bd.id='bDarurat';bd.className='red';bk.textContent='🔓 Kunci (K)';bd.textContent='⚠ Darurat';$('bDuck').before(bd,bk);
 let kunci=false,sos=false;
 bk.onclick=()=>{kunci=!kunci;bk.textContent=kunci?'🔒 Terkunci (K)':'🔓 Kunci (K)';bk.classList.toggle('on',kunci)};
-const bahaya='[data-a=del],[data-a=rm],[data-a=up],[data-x=h],[data-x=n],[data-x=t],[data-hapus],[data-buka],#bSave,#slX,#slF,#bBaru,#bSalin,#bNoLogo,#imp,#pulih,#ptR';
+const bahaya='[data-a=del],[data-a=rm],[data-a=up],[data-x=h],[data-x=n],[data-x=t],[data-hapus],[data-buka],#bReset,#bSave,#slX,#slF,#bBaru,#bSalin,#bNoLogo,#imp,#pulih,#ptR';
 document.addEventListener('click',e=>{if(!kunci)return;const t=e.target.closest('button,input');if(!t||!t.matches(bahaya))return;if(t.dataset.x==='t'&&!t.closest('#pt'))return;e.preventDefault();e.stopImmediatePropagation();alert('Terkunci. Buka kunci dulu untuk mengubah atau menghapus.')},true);
 addEventListener('keydown',e=>{if(e.key==='Enter'&&$('p0').hidden&&!e.target.closest('input,textarea,select,button,[contenteditable]'))e.stopImmediatePropagation();
 if(e.key==='k'&&!e.repeat&&!e.ctrlKey&&!e.target.closest('input,textarea,select,[contenteditable]'))bk.click()},true);
@@ -451,5 +451,10 @@ if(c.width!==win.innerWidth||c.height!==win.innerHeight){c.width=win.innerWidth;
 if(j!==jenis){jenis=j;isi=j?Array.from({length:tembak?180:30},()=>{const p=buat(j,true);if(tembak){p.y=acak(-.8,0);p.v=acak(.25,.55)}return p}):[]}
 g.clearRect(0,0,c.width,c.height);if(!diam)isi.forEach(p=>{const naik=['gelembung','balon','nada','hati'].includes(jenis);p.y+=(naik?-1:jenis==='bintang'?0:1)*p.v*dt;if(!tembak&&(p.y<-.15||p.y>1.15))Object.assign(p,buat(jenis));bentuk(jenis,p,t)});
 win.requestAnimationFrame(putar)}win.requestAnimationFrame(putar)})})();
+</script>
+<script>
+(()=>{const b=document.createElement('button');b.id='bReset';b.textContent='↺ Reset acara';$('bFull').before(b);
+b.onclick=()=>{if(!confirm('Reset acara ke awal? Waktu dan posisi acara dikosongkan. Data tidak dihapus.'))return;
+$('bStop').click();cur=-1;end=0;run='';$('rt').value='';(S.pentas||[]).forEach(x=>x.ok=false);try{localStorage.removeItem('opPos')}catch(e){}save();render();show({t:'logo'})}})();
 </script>
 </body></html>
